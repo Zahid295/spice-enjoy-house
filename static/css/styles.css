@@ -1320,6 +1320,54 @@ form button {
     margin: 0 0 12px;
 }
 
+.home-booking-steps {
+    padding-top: clamp(42px, 6vw, 72px);
+    padding-bottom: clamp(42px, 6vw, 72px);
+    background: #f8f5ef;
+}
+
+.home-booking-steps > .home-section-inner > .home-section-eyebrow {
+    margin-bottom: 8px;
+}
+
+.home-booking-steps .home-section-title {
+    margin: 0 auto;
+    text-align: center;
+}
+
+.home-booking-steps-list {
+    margin-top: clamp(28px, 4vw, 44px);
+}
+
+.home-booking-steps-list article {
+    position: relative;
+    padding-left: 34px;
+}
+
+.home-booking-step-number {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    margin: 0;
+    color: #a34c3a;
+    font: italic 15px Georgia, "Times New Roman", serif;
+}
+
+.home-booking-steps-list h3 {
+    margin: 0 0 8px;
+    color: #37342f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.home-booking-steps-list article > p:last-child {
+    max-width: 320px;
+    margin: 0;
+    color: #817a70;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
 @media (max-width: 767.98px) {
     .home-reservation-inner {
         justify-content: flex-start !important;
