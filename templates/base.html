@@ -265,13 +265,32 @@
         {% endblock %} 
     </main>
     <!-- Footer of the webpage -->
-    <footer> 
-        <div id="footer"> 
-            {% block footer %} 
-            <p>© 2024 My Restaurant. All rights reserved.</p> 
-            <p>Privacy Policy | Terms of Service</p> 
-            {% endblock %}
+    <footer id="footer" class="site-footer">
+        {% block footer %}
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a class="site-footer-name" href="{% url 'index' %}">Spice Enjoy House</a>
+                <p>Good food. Genuine hospitality. A little more time together.</p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer navigation">
+                <h2>Explore</h2>
+                <a href="{% url 'index' %}">Home</a>
+                <a href="{% url 'booking-form' %}">Book Table</a>
+                <a href="{% url 'booking-details' %}">Reservation Details</a>
+                <a href="{% url 'contact_us' %}">Contact</a>
+            </nav>
+            <div class="site-footer-contact">
+                <h2>Come on over</h2>
+                <p>123 Main Street, Anytown, Anystate, 12345</p>
+                <a href="mailto:info@SpiceEnjoyHouse.com">info@SpiceEnjoyHouse.com</a>
+                <p>For opening hours and access, please get in touch.</p>
+            </div>
         </div>
+        <div class="site-footer-bottom">
+            <p>© Spice Enjoy House. All rights reserved.</p>
+            <p>Privacy Policy <span aria-hidden="true">·</span> Terms of Service</p>
+        </div>
+        {% endblock %}
     </footer>
 </body>
 
