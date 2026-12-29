@@ -82,32 +82,111 @@
                 </div>
             </div>
         </section>
-        <!-- About us section -->
-        <section class="about" class="container">
-            <h2>About Us</h2> 
-            <!-- Description about the restaurant -->
-            <p>We are passionate about serving fresh, locally sourced ingredients.</p>
-             <!-- Additional information --> 
-            <p>Our cozy ambiance and friendly staff make dining with us a delight.</p>
+        <section class="home-reservation container-fluid px-4 px-lg-5" aria-labelledby="reservation-heading">
+            <div class="home-reservation-inner d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h2 id="reservation-heading">Your next good moment</h2>
+                    <p>Start with a table. We’ll take it from there.</p>
+                </div>
+                <p class="home-reservation-prompt mb-0">Choose your date and time when you book.</p>
+                <a class="btn home-primary-button" href="{% url 'booking-form' %}">Find a table <span aria-hidden="true">→</span></a>
+            </div>
         </section>
-        <!-- Today's specials section -->
-        <section id="specials" class="specials">
-            <!-- Section title -->
-            <h2>Today's Specials</h2>
-            <!-- List of specials --> 
-            <ul> 
-                <li>Grilled Salmon with Lemon Butter Sauce</li> 
-                <li>Homemade Ravioli with Truffle Cream</li> 
-                <li>Tiramisu for Dessert</li>
-            </ul>
+
+        <section class="home-welcome container-fluid px-4 px-lg-5" aria-labelledby="welcome-heading">
+            <div class="home-section-inner">
+                <div class="row align-items-start g-4">
+                    <div class="col-lg-5">
+                        <p class="home-section-eyebrow">A WARM WELCOME, ALWAYS</p>
+                        <h2 id="welcome-heading" class="home-section-title">Good food is only the beginning.</h2>
+                    </div>
+                    <div class="col-lg-7">
+                        <p class="home-welcome-copy">We are passionate about serving fresh, locally sourced ingredients. Our cozy ambiance and friendly staff make dining with us a delight. From a quiet catch-up to a table full of celebration, we make space for the moments that matter.</p>
+                    </div>
+                </div>
+                <div class="row home-promise-list g-4">
+                    <div class="col-md-4">
+                        <p class="home-promise-number">01</p>
+                        <h3>Fresh, with intention</h3>
+                        <p>Locally sourced ingredients, treated with care.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="home-promise-number">02</p>
+                        <h3>Comfortably your kind of place</h3>
+                        <p>A warm room and a genuinely friendly welcome.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="home-promise-number">03</p>
+                        <h3>More time together</h3>
+                        <p>Easy reservations, so you can enjoy the occasion.</p>
+                    </div>
+                </div>
+            </div>
         </section>
-        <!-- Reservation section -->
-        <section class="reservation" class="container"> 
-            <h2>Table Booking and Reservations</h2>
-            <!-- Call to action for booking -->
-            <p>Book your table now for an unforgettable dining experience!</p> 
-            <!-- Button to book a table -->
-            <a href="{% url 'booking-form' %}" class="cta-button">Book a Table</a> 
+
+        <section id="specials" class="home-specials container-fluid px-4 px-lg-5" aria-labelledby="specials-heading">
+            <div class="home-section-inner">
+                <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 home-specials-heading">
+                    <div>
+                        <p class="home-section-eyebrow">FROM OUR KITCHEN</p>
+                        <h2 id="specials-heading" class="home-section-title">Today’s specials. Tomorrow’s cravings.</h2>
+                    </div>
+                    <a class="btn home-light-button" href="{% url 'booking-form' %}">Book a table <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="row g-4">
+                    <article class="col-md-4 home-special-card">
+                        <img src="{% static 'images/special-grilled-salmon.jpg' %}" alt="A delicious plated salmon with roasted vegetables, garnished with lemon and herbs" loading="lazy">
+                        <p class="home-card-eyebrow">FROM THE GRILL</p>
+                        <h3>Grilled Salmon with Lemon Butter Sauce</h3>
+                        <p>A delicious plated salmon with roasted vegetables, garnished with lemon and herbs.</p>
+                    </article>
+                    <article class="col-md-4 home-special-card">
+                        <img src="{% static 'images/special-ravioli.jpg' %}" alt="Mushroom ravioli served in a gourmet setting" loading="lazy">
+                        <p class="home-card-eyebrow">HANDMADE COMFORT</p>
+                        <h3>Mushroom Ravioli</h3>
+                        <p>Delicious plate of mushroom ravioli in a gourmet setting, perfect for fine dining enthusiasts.</p>
+                    </article>
+                    <article class="col-md-4 home-special-card">
+                        <img src="{% static 'images/special-tiramisu.jpg' %}" alt="Tiramisu dessert served elegantly on a rustic blue plate with artistic garnish" loading="lazy">
+                        <p class="home-card-eyebrow">A SWEET FINISH</p>
+                        <h3>Tiramisu for Dessert</h3>
+                        <p>Layers of coffee-soaked sponge, mascarpone cream, and cocoa—one more reason to linger a little longer at the table.</p>
+                    </article>
+                </div>
+                <p class="home-specials-note">Please let us know about allergies or dietary requirements when you book. Our team is happy to help.</p>
+            </div>
+        </section>
+
+        <section class="home-seating container-fluid px-4 px-lg-5" aria-labelledby="seating-heading">
+            <div class="home-section-inner row align-items-center g-5">
+                <div class="col-lg-6">
+                    <img class="home-seating-photo" src="{% static 'images/dining-room.jpg' %}" alt="Warm dining room with window-side tables" loading="lazy">
+                </div>
+                <div class="col-lg-6 home-seating-content text-start">
+                    <p class="home-section-eyebrow">MAKE YOURSELF AT HOME</p>
+                    <h2 id="seating-heading" class="home-section-title">Your table.<br>Your kind of evening.</h2>
+                    <p class="home-seating-copy">Light-filled conversations or a tucked-away catch-up. Let us know where you’d love to sit.</p>
+                    <ul class="home-table-options list-unstyled text-start">
+                        <li><span class="home-table-icon" aria-hidden="true">☼</span><span><strong>Window View</strong><small>A little daylight, a little people-watching.</small></span></li>
+                        <li><span class="home-table-icon" aria-hidden="true">⌂</span><span><strong>Cozy Corner</strong><small>Settle in and stay awhile.</small></span></li>
+                        <li><span class="home-table-icon" aria-hidden="true">♡</span><span><strong>Family Booth</strong><small>Room to gather around the table.</small></span></li>
+                    </ul>
+                    <p class="home-seating-note">Seating preferences are subject to availability.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="home-occasion container-fluid px-4 px-lg-5" aria-labelledby="occasion-heading">
+            <div class="home-section-inner row align-items-center g-4">
+                <div class="col-lg-5">
+                    <p class="home-section-eyebrow">LIFE HAPPENS AROUND A TABLE</p>
+                    <h2 id="occasion-heading" class="home-section-title">A catch-up, a celebration, just because.</h2>
+                </div>
+                <div class="col-lg-7 home-occasion-content">
+                    <p>Planning something special or bringing a larger group? Tell us a little about your occasion. We’ll help make it feel personal.</p>
+                    <a class="btn home-light-button" href="{% url 'booking-form' %}">Let’s plan something <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
         </section>
         <!-- End of content block -->
         {% endblock %} 
