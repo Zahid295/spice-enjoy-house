@@ -158,7 +158,6 @@ main {
 section {
     padding: 0;
     margin: 0;
-    text-align: center; /* Add this line to center the content of your sections */
 }
 
 /* Specials Section Styles */
@@ -915,7 +914,9 @@ form button {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    white-space: nowrap;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .site-account-initial {
@@ -1076,6 +1077,11 @@ form button {
         padding-bottom: 12px;
     }
 
+    .site-account {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
     .site-header-inner > nav {
         order: 3;
         width: 100%;
@@ -1098,6 +1104,7 @@ form button {
     }
 
     .site-account {
+        justify-content: center;
         gap: 9px;
     }
 
@@ -1111,7 +1118,7 @@ form button {
     }
 
     .home-hero-photo {
-        min-height: 260px;
+        min-height: 0;
     }
 }
 
@@ -1294,7 +1301,7 @@ form button {
 }
 
 .home-seating .home-section-inner {
-    --bs-gutter-x: clamp(5rem, 8vw, 8rem);
+    --bs-gutter-x: clamp(1rem, 4vw, 3rem) !important;
 }
 
 .home-seating .home-section-inner > .col-lg-6:last-child {
