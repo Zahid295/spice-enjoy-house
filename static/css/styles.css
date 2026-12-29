@@ -1430,6 +1430,78 @@ form button {
     color: #a34c3a;
 }
 
+.home-faq {
+    padding-top: clamp(42px, 6vw, 72px);
+    padding-bottom: clamp(42px, 6vw, 72px);
+    background: #f8f5ef;
+}
+
+.home-faq .home-section-eyebrow {
+    margin-bottom: 8px;
+}
+
+.home-faq .home-section-title {
+    font-size: clamp(1.7rem, 2.8vw, 2.4rem);
+}
+
+.home-faq-intro {
+    margin: 10px 0 0;
+    color: #817a70;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.home-faq-list details {
+    border-bottom: 1px solid #e6e0d7;
+}
+
+.home-faq-list details:first-child {
+    border-top: 1px solid #e6e0d7;
+}
+
+.home-faq-list summary {
+    position: relative;
+    padding: 14px 28px 14px 0;
+    color: #37342f;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    list-style: none;
+}
+
+.home-faq-list summary::-webkit-details-marker {
+    display: none;
+}
+
+.home-faq-list summary::after {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    color: #a34c3a;
+    content: "+";
+    font-size: 17px;
+    font-weight: 400;
+    transform: translateY(-50%);
+}
+
+.home-faq-list details[open] summary::after {
+    content: "−";
+}
+
+.home-faq-list details > p {
+    max-width: 720px;
+    margin: 0;
+    padding: 0 24px 14px 0;
+    color: #817a70;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.home-faq-list a {
+    color: #8e3f30;
+    text-underline-offset: 2px;
+}
+
 @media (max-width: 767.98px) {
     .home-reservation-inner {
         justify-content: flex-start !important;

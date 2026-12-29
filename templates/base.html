@@ -227,6 +227,30 @@
                 </div>
             </div>
         </section>
+
+        <section class="home-faq container-fluid px-4 px-lg-5" aria-labelledby="home-faq-heading">
+            <div class="home-section-inner row g-4">
+                <div class="col-lg-4">
+                    <p class="home-section-eyebrow">BEFORE YOU JOIN US</p>
+                    <h2 id="home-faq-heading" class="home-section-title">A few things you might like to know.</h2>
+                    <p class="home-faq-intro">Can’t find what you need? Our team is happy to help.</p>
+                </div>
+                <div class="col-lg-8 home-faq-list">
+                    <details>
+                        <summary>Can I change or cancel my reservation?</summary>
+                        <p>Open <a href="{% url 'booking-details' %}">Reservation Details</a> to review an upcoming visit and choose Edit or Delete. For a last-minute change, please <a href="{% url 'contact_us' %}">contact our team</a>.</p>
+                    </details>
+                    <details>
+                        <summary>Can you accommodate dietary requirements?</summary>
+                        <p>Please <a href="{% url 'contact_us' %}">contact us before your visit</a> so our team can discuss your dietary requirements.</p>
+                    </details>
+                    <details>
+                        <summary>Can I request a particular table?</summary>
+                        <p>You can choose a table when you book. Table availability may vary for your selected date and time.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
         <!-- End of content block -->
         {% endblock %} 
     </main>
