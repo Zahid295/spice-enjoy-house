@@ -1502,6 +1502,24 @@ form button {
     text-underline-offset: 2px;
 }
 
+.home-final-cta {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    background: #f3e7dd;
+}
+
+.home-final-cta .home-section-inner {
+    gap: 20px 32px;
+}
+
+.home-final-cta .home-section-eyebrow {
+    margin-bottom: 8px;
+}
+
+.home-final-cta .home-section-title {
+    font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+}
+
 @media (max-width: 767.98px) {
     .home-reservation-inner {
         justify-content: flex-start !important;
