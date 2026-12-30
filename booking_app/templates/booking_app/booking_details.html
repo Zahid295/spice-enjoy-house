@@ -27,7 +27,7 @@
 
         <!-- List item for each booking. Displays the booking details and links to edit and delete the booking -->
         <li class="booking_item">
-            {{ booking.guest_name }} at {{ booking.table.name }} on {{ booking.booking_date|date:"d-m-Y" }} at {{ booking.booking_time|time:"h:i A" }}
+            {{ booking.guest_name }} — {{ booking.party_size }} guest{{ booking.party_size|pluralize }} at {{ booking.table.name }} on {{ booking.booking_date|date:"d-m-Y" }} at {{ booking.booking_time|time:"h:i A" }}
             {% if booking.booking_date < today %}
             <span class="status past">- Past Booking</span>
             {% endif %}

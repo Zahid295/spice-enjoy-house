@@ -7,64 +7,293 @@
 <!-- Content block that can be overridden by child templates -->
 {% block content %}
 
-<!-- Form starts here, method is POST -->
-<form method='post' id="booking-form">
-    <!-- CSRF token for security -->
-    {% csrf_token %}
-    
-    <!-- Loop through each field in the form -->
-    {% for field in form %}
-    <!-- Div for each form field -->
-    <div class="form-field">
-        <p>
-            <!-- Display the label for the field -->
-            {{ field.label_tag }}<br>
-            <!-- Display the field itself -->
-            {{ field }}
-            
-            <!-- Check if the field has any errors -->
-            {% if field.errors %}
-                <!-- If there are errors, display them in a div -->
-                <div class="error-message">
-                    {{ field.errors }}
+<section class="booking-page container-fluid px-4 px-lg-5" aria-labelledby="booking-page-heading">
+    <div class="booking-page-inner">
+        <header class="booking-page-header">
+            <p class="booking-page-eyebrow">MAKE TIME FOR SOMETHING GOOD</p>
+            <h1 id="booking-page-heading">A lovely visit starts with a table.</h1>
+            <p>Choose your date, find your favourite spot, and leave the hospitality to us.</p>
+        </header>
+
+        <ol class="booking-progress list-unstyled" aria-label="Booking progress">
+            <li class="is-active"><span>01</span> Date &amp; time</li>
+            <li><span>02</span> Your preferences &amp; details</li>
+            <li><span>03</span> Confirmation</li>
+        </ol>
+
+        <div class="booking-page-grid">
+            <div class="booking-form-column">
+                <form method="post" id="booking-form" class="booking-form">
+                    {% csrf_token %}
+
+                    <section class="booking-form-card booking-moment-card" aria-labelledby="booking-moment-heading">
+                        <h2 id="booking-moment-heading" class="d-flex align-items-center mb-1"><span class="booking-step-number">1</span> Choose your moment</h2>
+                        <p class="booking-card-intro mb-3">Find a time that works for your table.</p>
+
+                        <div class="d-none">
+                            {{ form.table }}
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="form-field booking-form-field">
+                                    {{ form.party_size.label_tag }}
+                                    {{ form.party_size }}
+                                    {% if form.party_size.errors %}<div class="error-message">{{ form.party_size.errors }}</div>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-field booking-form-field">
+                                    {{ form.booking_date.label_tag }}
+                                    {{ form.booking_date }}
+                                    {% if form.booking_date.errors %}<div class="error-message">{{ form.booking_date.errors }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="booking-week-nav d-flex align-items-center justify-content-between mb-2">
+                            <button type="button" class="booking-week-arrow" id="booking-week-prev" aria-label="Previous month">‹</button>
+                            <strong id="booking-month-label">November 2026</strong>
+                            <button type="button" class="booking-week-arrow" id="booking-week-next" aria-label="Next month">›</button>
+                        </div>
+                        <div class="booking-date-strip row g-2 mb-3" id="booking-date-strip" aria-label="Choose a booking date"></div>
+
+                        <div class="booking-time-picker">
+                            <div class="visually-hidden">
+                                {{ form.booking_time.label_tag }}
+                                {{ form.booking_time }}
+                            </div>
+                            <label class="booking-time-label">Available times <small>All times are local to the restaurant.</small></label>
+                            <div class="booking-time-grid" id="booking-time-grid" aria-label="Available booking times"></div>
+                            {% if form.booking_time.errors %}<div class="error-message">{{ form.booking_time.errors }}</div>{% endif %}
+                        </div>
+                        <p class="booking-card-note"><span aria-hidden="true">ⓘ</span> Choose your time and note that it may need to be confirmed.</p>
+                    </section>
+
+                    <section class="booking-form-card booking-preferences-card" aria-labelledby="booking-preferences-heading">
+                        <h2 id="booking-preferences-heading"><span>2</span> Make it yours</h2>
+                        <p class="booking-card-intro">Add a few details to make your visit feel personal.</p>
+                        <div class="booking-preference-options" aria-label="Available table preferences">
+                            <button type="button" class="booking-preference-option is-selected" data-table-name="Window View"><span aria-hidden="true">☼</span><span><strong>Window View</strong><small>Light, a view, and people-watching.</small></span></button>
+                            <button type="button" class="booking-preference-option" data-table-name="Cozy Corner"><span aria-hidden="true">⌂</span><span><strong>Cozy Corner</strong><small>Settle in and stay awhile.</small></span></button>
+                            <button type="button" class="booking-preference-option" data-table-name="Family Booth"><span aria-hidden="true">♡</span><span><strong>Family Booth</strong><small>Room to gather around the table.</small></span></button>
+                        </div>
+                    </section>
+
+                    <section class="booking-form-card booking-details-card" aria-labelledby="booking-details-heading">
+                        <h2 id="booking-details-heading"><span>3</span> Who are we welcoming?</h2>
+                        <p class="booking-card-intro">We’ll use these details for your reservation confirmation.</p>
+                        <div class="booking-contact-fields">
+                            <div class="form-field booking-form-field">
+                                {{ form.guest_name.label_tag }}
+                                {{ form.guest_name }}
+                                {% if form.guest_name.errors %}<div class="error-message">{{ form.guest_name.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <label class="booking-consent"><input type="checkbox" checked required> I agree to the Terms of Service and acknowledge the Privacy Policy.</label>
+                        <button type="submit" class="booking-submit-button">Confirm reservation <span aria-hidden="true">→</span></button>
+                    </section>
+                </form>
+            </div>
+
+            <aside class="booking-summary" aria-label="Reservation summary">
+                <img src="{% static 'images/dining-room.jpg' %}" alt="Warm, welcoming dining room at Spice Enjoy House">
+                <div class="booking-summary-card">
+                    <p class="booking-summary-eyebrow">YOUR EVENING AT A GLANCE</p>
+                    <h2>Spice Enjoy House</h2>
+                    <p>123 Main Street, Anytown, Anystate, 12345</p>
+                    <ul class="list-unstyled">
+                        <li><span aria-hidden="true">▦</span><span><strong id="booking-summary-date">Choose a date</strong><small id="booking-summary-time">Choose an available time</small></span></li>
+                        <li><span aria-hidden="true">♙</span><span><strong id="booking-summary-party">2 guests</strong><small>Party size</small></span></li>
+                        <li><span aria-hidden="true">⌂</span><span><strong id="booking-summary-table">Choose a table</strong><small>Table preference</small></span></li>
+                        <li><span aria-hidden="true">○</span><span><strong id="booking-summary-guest">Guest name</strong><small>Reservation holder</small></span></li>
+                    </ul>
                 </div>
-            {% endif %}
-        </p>
+            </aside>
+        </div>
+
+        <a class="booking-help-card" href="{% url 'contact_us' %}">
+            <div>
+                <p>A LITTLE HELP WITH YOUR PLAN?</p>
+                <span>For larger groups, access requirements, or a special occasion, talk to our team.</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+        </a>
     </div>
-    {% endfor %}
-    
-    <!-- Submit button for the form -->
-    <button type="submit">Book Now</button>
-</form>
+</section>
 
 <script>
     const bookingDate = document.getElementById('id_booking_date');
     const bookingTable = document.getElementById('id_table');
     const bookingTime = document.getElementById('id_booking_time');
+    const guestName = document.getElementById('id_guest_name');
+    const partySize = document.getElementById('id_party_size');
     const availableTimesUrl = "{% url 'available-times' %}";
+
+    const summaryDate = document.getElementById('booking-summary-date');
+    const summaryTime = document.getElementById('booking-summary-time');
+    const summaryTable = document.getElementById('booking-summary-table');
+    const summaryParty = document.getElementById('booking-summary-party');
+    const summaryGuest = document.getElementById('booking-summary-guest');
+    const dateStrip = document.getElementById('booking-date-strip');
+    const timeGrid = document.getElementById('booking-time-grid');
+    const monthLabel = document.getElementById('booking-month-label');
+
+    let visibleWeekStart = new Date();
+
+    function toIsoDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function updateBookingSummary() {
+        if (bookingDate && bookingDate.value) {
+            const date = new Date(`${bookingDate.value}T12:00:00`);
+            summaryDate.textContent = date.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'});
+        } else {
+            summaryDate.textContent = 'Choose a date';
+        }
+
+        summaryTime.textContent = bookingTime && bookingTime.selectedOptions.length
+            ? bookingTime.selectedOptions[0].text || 'Choose an available time'
+            : 'Choose an available time';
+
+        summaryTable.textContent = bookingTable && bookingTable.selectedOptions.length
+            ? bookingTable.selectedOptions[0].text
+            : 'Choose a table';
+
+        summaryParty.textContent = partySize && partySize.value
+            ? `${partySize.value} guest${partySize.value === '1' ? '' : 's'}`
+            : 'Choose party size';
+
+        summaryGuest.textContent = guestName && guestName.value.trim() ? guestName.value.trim() : 'Guest name';
+    }
+
+    function renderDateStrip() {
+        if (!bookingDate || !dateStrip) return;
+
+        const selected = bookingDate.value ? new Date(`${bookingDate.value}T12:00:00`) : new Date();
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        monthLabel.textContent = visibleWeekStart.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+        dateStrip.innerHTML = '';
+
+        for (let index = 0; index < 7; index += 1) {
+            const date = new Date(visibleWeekStart);
+            date.setDate(visibleWeekStart.getDate() + index);
+            const iso = toIsoDate(date);
+            const col = document.createElement('div');
+            col.className = 'col';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'booking-date-option w-100';
+            button.innerHTML = `<span>${date.toLocaleDateString('en-GB', {weekday: 'short'})}</span><strong>${date.getDate()}</strong>`;
+
+            if (!bookingDate.value && iso === toIsoDate(today)) button.classList.add('is-selected');
+            if (bookingDate.value === iso) button.classList.add('is-selected');
+            if (date < today) {
+                button.disabled = true;
+                button.classList.add('is-disabled');
+            } else {
+                button.addEventListener('click', () => {
+                    bookingDate.value = iso;
+                    renderDateStrip();
+                    bookingDate.dispatchEvent(new Event('change'));
+                });
+            }
+
+            col.appendChild(button);
+            dateStrip.appendChild(col);
+        }
+    }
+
+    function renderTimeGrid(times) {
+        if (!timeGrid) return;
+        timeGrid.innerHTML = '';
+
+        if (!times.length) {
+            timeGrid.innerHTML = '<p class="booking-card-note mb-0">No available times for this date and table.</p>';
+            return;
+        }
+
+        times.forEach((time) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'booking-time-option';
+            button.textContent = time.label;
+            button.dataset.value = time.value;
+
+            if (bookingTime.value === time.value) button.classList.add('is-selected');
+            button.addEventListener('click', () => {
+                bookingTime.value = time.value;
+                timeGrid.querySelectorAll('.booking-time-option').forEach((option) => option.classList.remove('is-selected'));
+                button.classList.add('is-selected');
+                bookingTime.dispatchEvent(new Event('change'));
+            });
+            timeGrid.appendChild(button);
+        });
+    }
 
     function updateAvailableTimes() {
         bookingTime.innerHTML = '<option value="">Select a time</option>';
+        renderTimeGrid([]);
         if (!bookingDate.value) {
+            updateBookingSummary();
             return;
         }
 
         const params = new URLSearchParams({date: bookingDate.value});
-        if (bookingTable.value) {
-            params.set('table', bookingTable.value);
-        }
+        if (bookingTable.value) params.set('table', bookingTable.value);
 
         fetch(`${availableTimesUrl}?${params}`)
-            .then(response => response.json())
-            .then(data => {
-                data.times.forEach(time => {
-                    bookingTime.add(new Option(time.label, time.value));
-                });
+            .then((response) => response.json())
+            .then((data) => {
+                data.times.forEach((time) => bookingTime.add(new Option(time.label, time.value)));
+                renderTimeGrid(data.times || []);
+                updateBookingSummary();
             });
     }
 
-    bookingDate.addEventListener('change', updateAvailableTimes);
-    bookingTable.addEventListener('change', updateAvailableTimes);
+    document.querySelectorAll('.booking-preference-option').forEach((button) => {
+        button.addEventListener('click', () => {
+            document.querySelectorAll('.booking-preference-option').forEach((option) => option.classList.remove('is-selected'));
+            button.classList.add('is-selected');
+            Array.from(bookingTable.options).forEach((option) => {
+                if (option.text === button.dataset.tableName) option.selected = true;
+            });
+            bookingTable.dispatchEvent(new Event('change'));
+            updateBookingSummary();
+        });
+    });
+
+    document.getElementById('booking-week-prev').addEventListener('click', () => {
+        visibleWeekStart.setDate(visibleWeekStart.getDate() - 7);
+        renderDateStrip();
+    });
+
+    document.getElementById('booking-week-next').addEventListener('click', () => {
+        visibleWeekStart.setDate(visibleWeekStart.getDate() + 7);
+        renderDateStrip();
+    });
+
+    bookingDate.addEventListener('change', () => {
+        renderDateStrip();
+        updateAvailableTimes();
+        updateBookingSummary();
+    });
+    bookingTable.addEventListener('change', () => {
+        updateAvailableTimes();
+        updateBookingSummary();
+    });
+    bookingTime.addEventListener('change', updateBookingSummary);
+    partySize.addEventListener('change', updateBookingSummary);
+    guestName.addEventListener('input', updateBookingSummary);
+
+    visibleWeekStart = bookingDate.value ? new Date(`${bookingDate.value}T12:00:00`) : new Date();
+    renderDateStrip();
+    updateBookingSummary();
 </script>
 
 <!-- End of content block -->

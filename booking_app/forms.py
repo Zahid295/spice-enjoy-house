@@ -25,6 +25,13 @@ def booking_time_choices(selected_date=None):
 
 class BookingForm(forms.ModelForm):
     table = forms.ModelChoiceField(queryset=Table.objects.all(), empty_label="Select a table")
+    party_size = forms.TypedChoiceField(
+        label='Party size',
+        choices=[(size, f'{size} guest{"s" if size != 1 else ""}') for size in range(1, 13)],
+        coerce=int,
+        empty_value=None,
+        widget=forms.Select(attrs={'class': 'form-input'}),
+    )
     guest_name = forms.CharField(max_length=100)
     booking_date = forms.DateField(
         widget=forms.DateInput(
@@ -45,7 +52,7 @@ class BookingForm(forms.ModelForm):
 
     class Meta:
         model = Booking
-        fields = ('table', 'guest_name', 'booking_date', 'booking_time')
+        fields = ('table', 'party_size', 'guest_name', 'booking_date', 'booking_time')
 
     def clean_booking_date(self):
         booking_date = self.cleaned_data.get('booking_date')

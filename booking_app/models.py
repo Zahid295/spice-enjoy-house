@@ -18,6 +18,7 @@ class Table(models.Model):
 
 class Booking(models.Model):
     table = models.ForeignKey(Table, on_delete=models.CASCADE)
+    party_size = models.PositiveSmallIntegerField(default=1)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     guest_name = models.CharField(max_length=100, validators=[MinLengthValidator(1)])
     booking_date = models.DateField()
@@ -27,4 +28,4 @@ class Booking(models.Model):
     def __str__(self):
         formatted_date = self.booking_date.strftime("%d-%m-%Y")
         formatted_time = self.booking_time.strftime("%H:%M")
-        return f"{self.guest_name} at {self.table.name} on {formatted_date} at {formatted_time}"
+        return f"{self.guest_name} — {self.party_size} guest{'s' if self.party_size != 1 else ''} at {self.table.name} on {formatted_date} at {formatted_time}"

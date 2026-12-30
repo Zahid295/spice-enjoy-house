@@ -55,6 +55,7 @@ class BookingAvailabilityTests(TestCase):
 		)
 		form = BookingForm(data={
 			'table': self.table.pk,
+			'party_size': 2,
 			'guest_name': 'Another Guest',
 			'booking_date': self.booking_date.isoformat(),
 			'booking_time': '19:00',
