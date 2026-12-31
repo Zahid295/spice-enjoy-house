@@ -38,33 +38,33 @@
                                 <div class="form-field booking-form-field">
                                     {{ form.party_size.label_tag }}
                                     {{ form.party_size }}
-                                    {% if form.party_size.errors %}<div class="error-message">{{ form.party_size.errors }}</div>{% endif %}
+                                    {% if form.party_size.errors %}<div class="error-message" role="alert">{{ form.party_size.errors }}</div>{% endif %}
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-field booking-form-field">
                                     {{ form.booking_date.label_tag }}
                                     {{ form.booking_date }}
-                                    {% if form.booking_date.errors %}<div class="error-message">{{ form.booking_date.errors }}</div>{% endif %}
+                                    {% if form.booking_date.errors %}<div class="error-message" role="alert">{{ form.booking_date.errors }}</div>{% endif %}
                                 </div>
                             </div>
                         </div>
 
                         <div class="booking-week-nav d-flex align-items-center justify-content-between mb-2">
-                            <button type="button" class="booking-week-arrow" id="booking-week-prev" aria-label="Previous month">‹</button>
+                            <button type="button" class="booking-week-arrow" id="booking-week-prev" aria-label="Previous week">‹</button>
                             <strong id="booking-month-label">November 2026</strong>
-                            <button type="button" class="booking-week-arrow" id="booking-week-next" aria-label="Next month">›</button>
+                            <button type="button" class="booking-week-arrow" id="booking-week-next" aria-label="Next week">›</button>
                         </div>
-                        <div class="booking-date-strip row g-2 mb-3" id="booking-date-strip" aria-label="Choose a booking date"></div>
+                        <div class="booking-date-strip row g-2 mb-3" id="booking-date-strip" role="group" aria-label="Choose a booking date"></div>
 
                         <div class="booking-time-picker">
-                            <div class="visually-hidden">
-                                {{ form.booking_time.label_tag }}
+                            <div class="d-none" aria-hidden="true">
                                 {{ form.booking_time }}
                             </div>
-                            <label class="booking-time-label">Available times <small>All times are local to the restaurant.</small></label>
-                            <div class="booking-time-grid" id="booking-time-grid" aria-label="Available booking times"></div>
-                            {% if form.booking_time.errors %}<div class="error-message">{{ form.booking_time.errors }}</div>{% endif %}
+                            <p class="booking-time-label" id="booking-time-label">Available times <small>All times are local to the restaurant.</small></p>
+                            <div class="booking-time-grid" id="booking-time-grid" role="group" aria-labelledby="booking-time-label"></div>
+                            <p class="visually-hidden" id="booking-time-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                            {% if form.booking_time.errors %}<div class="error-message" role="alert">{{ form.booking_time.errors }}</div>{% endif %}
                         </div>
                         <p class="booking-card-note"><span aria-hidden="true">ⓘ</span> Choose your time and note that it may need to be confirmed.</p>
                     </section>
@@ -86,7 +86,7 @@
                             <div class="form-field booking-form-field">
                                 {{ form.guest_name.label_tag }}
                                 {{ form.guest_name }}
-                                {% if form.guest_name.errors %}<div class="error-message">{{ form.guest_name.errors }}</div>{% endif %}
+                                {% if form.guest_name.errors %}<div class="error-message" role="alert">{{ form.guest_name.errors }}</div>{% endif %}
                             </div>
                         </div>
                         <label class="booking-consent"><input type="checkbox" checked required> I agree to the Terms of Service and acknowledge the Privacy Policy.</label>
@@ -140,9 +140,11 @@
     const summaryGuest = document.getElementById('booking-summary-guest');
     const dateStrip = document.getElementById('booking-date-strip');
     const timeGrid = document.getElementById('booking-time-grid');
+    const timeStatus = document.getElementById('booking-time-status');
     const monthLabel = document.getElementById('booking-month-label');
 
     let visibleWeekStart = new Date();
+    let availabilityRequestId = 0;
 
     function toIsoDate(date) {
         const year = date.getFullYear();
@@ -177,10 +179,9 @@
     function renderDateStrip() {
         if (!bookingDate || !dateStrip) return;
 
-        const selected = bookingDate.value ? new Date(`${bookingDate.value}T12:00:00`) : new Date();
-
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        const selectedDate = bookingDate.value;
         monthLabel.textContent = visibleWeekStart.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
         dateStrip.innerHTML = '';
 
@@ -193,10 +194,11 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'booking-date-option w-100';
+            button.setAttribute('aria-label', date.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}));
+            button.setAttribute('aria-pressed', String(selectedDate === iso));
             button.innerHTML = `<span>${date.toLocaleDateString('en-GB', {weekday: 'short'})}</span><strong>${date.getDate()}</strong>`;
 
-            if (!bookingDate.value && iso === toIsoDate(today)) button.classList.add('is-selected');
-            if (bookingDate.value === iso) button.classList.add('is-selected');
+            if (selectedDate === iso) button.classList.add('is-selected');
             if (date < today) {
                 button.disabled = true;
                 button.classList.add('is-disabled');
@@ -204,6 +206,7 @@
                 button.addEventListener('click', () => {
                     bookingDate.value = iso;
                     renderDateStrip();
+                    dateStrip.querySelector('.booking-date-option.is-selected')?.focus();
                     bookingDate.dispatchEvent(new Event('change'));
                 });
             }
@@ -219,6 +222,7 @@
 
         if (!times.length) {
             timeGrid.innerHTML = '<p class="booking-card-note mb-0">No available times for this date and table.</p>';
+            timeStatus.textContent = 'No available times for this date and table.';
             return;
         }
 
@@ -228,42 +232,66 @@
             button.className = 'booking-time-option';
             button.textContent = time.label;
             button.dataset.value = time.value;
+            button.setAttribute('aria-pressed', String(bookingTime.value === time.value));
 
             if (bookingTime.value === time.value) button.classList.add('is-selected');
             button.addEventListener('click', () => {
                 bookingTime.value = time.value;
-                timeGrid.querySelectorAll('.booking-time-option').forEach((option) => option.classList.remove('is-selected'));
+                timeGrid.querySelectorAll('.booking-time-option').forEach((option) => {
+                    option.classList.remove('is-selected');
+                    option.setAttribute('aria-pressed', 'false');
+                });
                 button.classList.add('is-selected');
+                button.setAttribute('aria-pressed', 'true');
                 bookingTime.dispatchEvent(new Event('change'));
             });
             timeGrid.appendChild(button);
         });
+        timeStatus.textContent = `${times.length} available ${times.length === 1 ? 'time' : 'times'}.`;
     }
 
     function updateAvailableTimes() {
+        const requestId = ++availabilityRequestId;
         bookingTime.innerHTML = '<option value="">Select a time</option>';
-        renderTimeGrid([]);
         if (!bookingDate.value) {
+            timeGrid.innerHTML = '';
+            timeStatus.textContent = 'Choose a date to see available times.';
             updateBookingSummary();
             return;
         }
 
+        timeGrid.innerHTML = '<p class="booking-card-note mb-0">Loading available times…</p>';
+        timeStatus.textContent = 'Loading available times.';
         const params = new URLSearchParams({date: bookingDate.value});
         if (bookingTable.value) params.set('table', bookingTable.value);
 
         fetch(`${availableTimesUrl}?${params}`)
-            .then((response) => response.json())
+            .then((response) => {
+                if (!response.ok) throw new Error('Unable to load available times.');
+                return response.json();
+            })
             .then((data) => {
+                if (requestId !== availabilityRequestId) return;
+                if (!Array.isArray(data.times)) throw new Error('The availability response was invalid.');
                 data.times.forEach((time) => bookingTime.add(new Option(time.label, time.value)));
-                renderTimeGrid(data.times || []);
+                renderTimeGrid(data.times);
                 updateBookingSummary();
+            })
+            .catch((error) => {
+                if (requestId !== availabilityRequestId) return;
+                timeGrid.innerHTML = '<p class="booking-card-note mb-0">Unable to load available times. Please try again.</p>';
+                timeStatus.textContent = 'Unable to load available times. Please try again.';
+                console.error(error);
             });
     }
 
     document.querySelectorAll('.booking-preference-option').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.classList.contains('is-selected')));
         button.addEventListener('click', () => {
             document.querySelectorAll('.booking-preference-option').forEach((option) => option.classList.remove('is-selected'));
+            document.querySelectorAll('.booking-preference-option').forEach((option) => option.setAttribute('aria-pressed', 'false'));
             button.classList.add('is-selected');
+            button.setAttribute('aria-pressed', 'true');
             Array.from(bookingTable.options).forEach((option) => {
                 if (option.text === button.dataset.tableName) option.selected = true;
             });
@@ -271,6 +299,10 @@
             updateBookingSummary();
         });
     });
+
+    const initialPreference = document.querySelector('.booking-preference-option.is-selected');
+    const initialTable = Array.from(bookingTable.options).find((option) => option.text === initialPreference?.dataset.tableName);
+    if (initialTable) bookingTable.value = initialTable.value;
 
     document.getElementById('booking-week-prev').addEventListener('click', () => {
         visibleWeekStart.setDate(visibleWeekStart.getDate() - 7);
@@ -297,6 +329,7 @@
 
     visibleWeekStart = bookingDate.value ? new Date(`${bookingDate.value}T12:00:00`) : new Date();
     renderDateStrip();
+    timeStatus.textContent = 'Choose a date to see available times.';
     updateBookingSummary();
 </script>
 

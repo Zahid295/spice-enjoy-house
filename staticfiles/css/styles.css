@@ -1679,19 +1679,18 @@ form button {
     width: 100%;
 }
 
-.booking-form {
-    display: block;
+.booking-form-column {
+    min-width: 0;
 }
 
-@media (min-width: 992px) {
-    .booking-form {
-        max-width: none;
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        border-radius: 0;
-        box-shadow: none;
-    }
+.booking-form {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .booking-form-card {
@@ -2062,6 +2061,21 @@ form button {
   font-weight: 600;
 }
 
+.booking-form :is(input, select, button, a):focus-visible {
+  outline: 3px solid #873e30 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fffdf9 !important;
+  position: relative;
+  z-index: 1;
+}
+
+.booking-week-arrow {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+
+
 .booking-time-label small {
   color: #817a70;
   font-size: 8px;
@@ -2089,6 +2103,10 @@ form button {
   border-color: #a34c3a !important;
   background: #a34c3a !important;
   color: #fff !important;
+}
+
+.booking-time-option {
+  min-height: 44px;
 }
 
 @media (max-width: 991.98px) {
