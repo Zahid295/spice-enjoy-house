@@ -108,13 +108,17 @@
                         <li><span aria-hidden="true">○</span><span><strong id="booking-summary-guest">Guest name</strong><small>Reservation holder</small></span></li>
                     </ul>
                 </div>
+                <section class="booking-note-card" aria-labelledby="booking-note-heading">
+                    <h2 id="booking-note-heading">A little note before you book</h2>
+                    <p>We’ll do our best to honour your table preference. Have a dietary question or a special occasion to share? <a href="{% url 'contact_us' %}">Get in touch with our team.</a></p>
+                </section>
             </aside>
         </div>
 
         <a class="booking-help-card" href="{% url 'contact_us' %}">
             <div>
                 <p>A LITTLE HELP WITH YOUR PLAN?</p>
-                <span>For larger groups, access requirements, or a special occasion, talk to our team.</span>
+                <span>For larger groups or access requirements, talk to our team and we’ll help plan your visit.</span>
             </div>
             <span aria-hidden="true">↗</span>
         </a>
