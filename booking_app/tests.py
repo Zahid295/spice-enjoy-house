@@ -63,3 +63,50 @@ class BookingAvailabilityTests(TestCase):
 
 		self.assertFalse(form.is_valid())
 		self.assertIn('booking_time', form.errors)
+
+
+class BookingWorkflowTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(username='booking-guest', password='password')
+		self.table = Table.objects.create(name='Window View')
+		self.booking_date = date.today() + timedelta(days=1)
+		self.booking_url = reverse('booking-form')
+
+	def test_booking_page_requires_authentication(self):
+		response = self.client.get(self.booking_url)
+
+		self.assertEqual(response.status_code, 302)
+		self.assertEqual(response.url.split('?')[0], reverse('account_login'))
+		self.assertIn(f'next={self.booking_url}', response.url)
+
+	def test_booking_rejects_a_past_date(self):
+		self.client.force_login(self.user)
+		response = self.client.post(self.booking_url, {
+			'table': self.table.pk,
+			'party_size': 2,
+			'guest_name': 'Guest',
+			'booking_date': (date.today() - timedelta(days=1)).isoformat(),
+			'booking_time': '19:00',
+		})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertIn('booking_date', response.context['form'].errors)
+		self.assertEqual(Booking.objects.count(), 0)
+
+	def test_successful_booking_saves_and_redirects_to_booking_details(self):
+		self.client.force_login(self.user)
+		response = self.client.post(self.booking_url, {
+			'table': self.table.pk,
+			'party_size': 3,
+			'guest_name': 'Guest',
+			'booking_date': self.booking_date.isoformat(),
+			'booking_time': '19:00',
+		})
+
+		self.assertRedirects(response, reverse('booking-details'), fetch_redirect_response=False)
+		booking = Booking.objects.get()
+		self.assertEqual(booking.user, self.user)
+		self.assertEqual(booking.table, self.table)
+		self.assertEqual(booking.party_size, 3)
+		self.assertEqual(booking.booking_date, self.booking_date)
+		self.assertEqual(booking.booking_time, time(19, 0))
