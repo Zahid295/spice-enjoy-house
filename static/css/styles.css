@@ -1683,6 +1683,17 @@ form button {
     display: block;
 }
 
+@media (min-width: 992px) {
+    .booking-form {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
 .booking-form-card {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
