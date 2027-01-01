@@ -110,3 +110,48 @@ class BookingWorkflowTests(TestCase):
 		self.assertEqual(booking.party_size, 3)
 		self.assertEqual(booking.booking_date, self.booking_date)
 		self.assertEqual(booking.booking_time, time(19, 0))
+
+	def test_reservation_details_only_shows_the_signed_in_users_bookings(self):
+		other_user = User.objects.create_user(username='another-guest', password='password')
+		own_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='My Reservation',
+			booking_date=self.booking_date,
+			booking_time=time(18, 30),
+		)
+		Booking.objects.create(
+			table=self.table,
+			user=other_user,
+			guest_name='Private Reservation',
+			booking_date=self.booking_date + timedelta(days=1),
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertEqual(list(response.context['user_bookings']), [own_booking])
+		self.assertContains(response, 'My Reservation')
+		self.assertNotContains(response, 'Private Reservation')
+
+	def test_cancelling_a_reservation_requires_confirmation(self):
+		booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Guest',
+			booking_date=self.booking_date,
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+		cancel_url = reverse('delete-booking', args=[booking.pk])
+
+		confirmation_response = self.client.get(cancel_url)
+
+		self.assertEqual(confirmation_response.status_code, 200)
+		self.assertTrue(Booking.objects.filter(pk=booking.pk).exists())
+
+		cancel_response = self.client.post(cancel_url)
+
+		self.assertRedirects(cancel_response, reverse('booking-details'), fetch_redirect_response=False)
+		self.assertFalse(Booking.objects.filter(pk=booking.pk).exists())
