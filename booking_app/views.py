@@ -85,14 +85,18 @@ def book_table(request):
 
 @login_required
 def booking_details(request):
-    if request.user.is_authenticated:
-        user_bookings = Booking.objects.filter(user=request.user) 
-    else:
-        user_bookings = None
-
+    user_bookings = Booking.objects.filter(user=request.user)
     today = timezone.now().date()
+    upcoming_booking = user_bookings.filter(
+        booking_date__gte=today,
+        is_cancelled=False,
+    ).order_by('booking_date', 'booking_time').first()
 
-    return render(request, 'booking_app/booking_details.html', {'user_bookings': user_bookings, 'today': today})
+    return render(request, 'booking_app/booking_details.html', {
+        'user_bookings': user_bookings,
+        'today': today,
+        'upcoming_booking': upcoming_booking,
+    })
 
 @login_required
 def edit_booking(request, booking_id):
@@ -123,4 +127,3 @@ def delete_booking(request, booking_id):
 
     context = {'booking': booking}
     return render(request, 'booking_app/delete_booking.html', context)
-

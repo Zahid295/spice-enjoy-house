@@ -31,8 +31,33 @@
         <div class="reservations-layout">
             <section class="reservations-main" aria-label="Your bookings">
                 {% if user_bookings %}
+                {% if upcoming_booking %}
+                <article class="featured-reservation-card" data-reservation-date="{{ upcoming_booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}" aria-labelledby="featured-reservation-heading">
+                    <div class="featured-reservation-content">
+                        <div class="featured-reservation-topline">
+                            <span class="reservation-status is-upcoming">Upcoming</span>
+                            <span class="featured-reservation-reference">Spice Enjoy House</span>
+                        </div>
+                        <h2 id="featured-reservation-heading">{{ upcoming_booking.booking_date|date:"l, d F" }}</h2>
+                        <p class="featured-reservation-year">{{ upcoming_booking.booking_date|date:"Y" }}</p>
+                        <div class="featured-reservation-details">
+                            <span>{{ upcoming_booking.booking_time|time:"g:i A" }}</span>
+                            <span>{{ upcoming_booking.party_size }} guest{{ upcoming_booking.party_size|pluralize }}</span>
+                        </div>
+                        <div class="featured-reservation-meta">
+                            <span><small>GUEST NAME</small>{{ upcoming_booking.guest_name }}</span>
+                            <span><small>TABLE PREFERENCE</small>{{ upcoming_booking.table.name }}</span>
+                        </div>
+                        <div class="featured-reservation-actions" aria-label="Actions for {{ upcoming_booking.guest_name }}'s reservation">
+                            <a href="{% url 'edit-booking' upcoming_booking.id %}" class="featured-reservation-edit">Edit reservation</a>
+                            <a href="{% url 'delete-booking' upcoming_booking.id %}" class="featured-reservation-cancel">Cancel reservation</a>
+                        </div>
+                    </div>
+                </article>
+                {% endif %}
                 <ul class="reservations-list list-unstyled">
                     {% for booking in user_bookings %}
+                    {% if booking != upcoming_booking %}
                     <li class="reservation-record" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
                         <div class="reservation-record-details">
                             <p class="reservation-record-label">{{ booking.guest_name }} <span aria-hidden="true">·</span> {{ booking.table.name }}</p>
@@ -54,6 +79,7 @@
                             <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook this table</a>
                         </div>
                     </li>
+                    {% endif %}
                     {% endfor %}
                 </ul>
                 <p class="reservation-filter-empty" id="reservation-filter-empty" hidden>No reservations in this category.</p>
@@ -81,7 +107,7 @@
 
 {% if user_bookings %}
 <script>
-    const reservationItems = Array.from(document.querySelectorAll('.reservation-record'));
+    const reservationItems = Array.from(document.querySelectorAll('.featured-reservation-card, .reservation-record'));
     const categoryButtons = Array.from(document.querySelectorAll('[data-reservation-filter]'));
     const emptyMessage = document.getElementById('reservation-filter-empty');
     const filterStatus = document.getElementById('reservation-filter-status');

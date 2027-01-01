@@ -175,6 +175,57 @@ class BookingWorkflowTests(TestCase):
 		self.assertContains(response, 'aria-label="Reservation help"')
 		self.assertContains(response, reverse('contact_us'))
 
+	def test_reservation_details_features_the_earliest_non_cancelled_upcoming_booking(self):
+		later_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Later Guest',
+			booking_date=self.booking_date + timedelta(days=2),
+			booking_time=time(19, 0),
+		)
+		featured_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Next Guest',
+			booking_date=self.booking_date,
+			booking_time=time(18, 30),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertEqual(response.context['upcoming_booking'], featured_booking)
+		self.assertContains(response, 'Next Guest')
+		self.assertContains(response, 'TABLE PREFERENCE')
+		self.assertContains(response, self.table.name)
+		self.assertContains(response, reverse('edit-booking', args=[featured_booking.pk]))
+		self.assertContains(response, reverse('delete-booking', args=[featured_booking.pk]))
+		self.assertContains(response, reverse('edit-booking', args=[later_booking.pk]))
+
+	def test_cancelled_upcoming_booking_is_not_featured_when_active_booking_exists(self):
+		Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Cancelled Guest',
+			booking_date=self.booking_date,
+			booking_time=time(18, 30),
+			is_cancelled=True,
+		)
+		active_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Active Guest',
+			booking_date=self.booking_date + timedelta(days=1),
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertEqual(response.context['upcoming_booking'], active_booking)
+		self.assertContains(response, 'Active Guest')
+		self.assertContains(response, 'Cancelled Guest')
+
 	def test_reservation_category_navigation_is_omitted_when_there_are_no_bookings(self):
 		self.client.force_login(self.user)
 
