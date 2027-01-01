@@ -202,6 +202,37 @@ class BookingWorkflowTests(TestCase):
 		self.assertContains(response, reverse('delete-booking', args=[featured_booking.pk]))
 		self.assertContains(response, reverse('edit-booking', args=[later_booking.pk]))
 
+	def test_upcoming_reservation_shows_cancellation_guidance_and_contact_link(self):
+		Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Upcoming Guest',
+			booking_date=self.booking_date,
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertContains(response, 'Plans change. We understand.')
+		self.assertContains(response, 'cancel your upcoming reservation above')
+		self.assertContains(response, reverse('delete-booking', args=[Booking.objects.get().pk]))
+		self.assertContains(response, reverse('contact_us'))
+
+	def test_cancellation_guidance_is_hidden_without_an_active_upcoming_reservation(self):
+		Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Past Guest',
+			booking_date=date.today() - timedelta(days=1),
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertNotContains(response, 'Plans change. We understand.')
+
 	def test_cancelled_upcoming_booking_is_not_featured_when_active_booking_exists(self):
 		Booking.objects.create(
 			table=self.table,

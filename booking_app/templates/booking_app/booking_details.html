@@ -124,6 +124,16 @@
                 </div>
             </aside>
         </div>
+
+        {% if upcoming_booking %}
+        <section class="reservation-change-panel" aria-labelledby="reservation-change-heading">
+            <div>
+                <h2 id="reservation-change-heading">Plans change. We understand.</h2>
+                <p>If you can no longer join us, cancel your upcoming reservation above so we can welcome another guest. For a last-minute change, please contact our team.</p>
+            </div>
+            <a href="{% url 'contact_us' %}">Get in touch <span aria-hidden="true">↗</span></a>
+        </section>
+        {% endif %}
     </div>
 </section>
 
