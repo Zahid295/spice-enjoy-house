@@ -87,6 +87,12 @@ def book_table(request):
 def booking_details(request):
     user_bookings = Booking.objects.filter(user=request.user)
     today = timezone.now().date()
+    upcoming_bookings = user_bookings.filter(
+        booking_date__gte=today,
+    ).order_by('booking_date', 'booking_time')
+    past_bookings = user_bookings.filter(
+        booking_date__lt=today,
+    ).order_by('-booking_date', '-booking_time')
     upcoming_booking = user_bookings.filter(
         booking_date__gte=today,
         is_cancelled=False,
@@ -94,6 +100,8 @@ def booking_details(request):
 
     return render(request, 'booking_app/booking_details.html', {
         'user_bookings': user_bookings,
+        'upcoming_bookings': upcoming_bookings,
+        'past_bookings': past_bookings,
         'today': today,
         'upcoming_booking': upcoming_booking,
     })

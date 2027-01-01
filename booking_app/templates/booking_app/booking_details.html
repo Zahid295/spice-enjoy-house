@@ -55,33 +55,55 @@
                     </div>
                 </article>
                 {% endif %}
+                {% if upcoming_bookings %}
+                <section class="reservation-group upcoming-reservations-section" data-reservation-group="upcoming" aria-label="Upcoming bookings">
                 <ul class="reservations-list list-unstyled">
-                    {% for booking in user_bookings %}
+                    {% for booking in upcoming_bookings %}
                     {% if booking != upcoming_booking %}
                     <li class="reservation-record" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
                         <div class="reservation-record-details">
                             <p class="reservation-record-label">{{ booking.guest_name }} <span aria-hidden="true">·</span> {{ booking.table.name }}</p>
                             <h2>{{ booking.booking_date|date:"l, d F Y" }}</h2>
                             <p class="reservation-record-meta">{{ booking.booking_time|time:"g:i A" }} <span aria-hidden="true">·</span> {{ booking.party_size }} guest{{ booking.party_size|pluralize }}</p>
-                            {% if booking.booking_date < today %}
-                            <span class="reservation-status is-past">Past booking</span>
-                            {% else %}
                             <span class="reservation-status is-upcoming">Upcoming</span>
-                            {% endif %}
                         </div>
                         <div class="reservation-record-actions" aria-label="Actions for {{ booking.guest_name }}'s reservation">
-                            {% if booking.booking_date >= today %}
                             <a href="{% url 'edit-booking' booking.id %}" class="edit-link">Edit reservation</a>
                             <a href="{% url 'delete-booking' booking.id %}" class="delete-link">Cancel reservation</a>
-                            {% else %}
-                            <span class="disabled">Past booking</span>
-                            {% endif %}
                             <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook this table</a>
                         </div>
                     </li>
                     {% endif %}
                     {% endfor %}
                 </ul>
+                </section>
+                {% endif %}
+
+                {% if past_bookings %}
+                <section class="reservation-group reservation-history-section" data-reservation-group="past" aria-labelledby="reservation-history-heading">
+                    <div class="reservations-section-heading">
+                        <h2 id="reservation-history-heading">A little dining history</h2>
+                        <p>Your previous bookings, ready when you fancy another visit.</p>
+                    </div>
+                    <ul class="reservation-history-list list-unstyled">
+                        {% for booking in past_bookings %}
+                        <li class="reservation-record reservation-history-row" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
+                            <span class="reservation-history-cell"><span class="reservation-history-label">Guest</span>{{ booking.guest_name }}</span>
+                            <span class="reservation-history-cell"><span class="reservation-history-label">Table</span>{{ booking.table.name }}</span>
+                            <span class="reservation-history-cell"><span class="reservation-history-label">Date</span>{{ booking.booking_date|date:"d-m-Y" }}</span>
+                            <span class="reservation-history-cell"><span class="reservation-history-label">Time</span>{{ booking.booking_time|time:"g:i A" }}</span>
+                            <span class="reservation-history-cell"><span class="reservation-history-label">Party</span>{{ booking.party_size }} guest{{ booking.party_size|pluralize }}</span>
+                            <span class="reservation-history-cell reservation-history-actions">
+                                <span class="reservation-history-label">Actions</span>
+                                <span class="reservation-status is-past">Past booking</span>
+                                <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook</a>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="reservation-history-note">Past bookings can’t be edited or cancelled. Rebook to choose a new date.</p>
+                </section>
+                {% endif %}
                 <p class="reservation-filter-empty" id="reservation-filter-empty" hidden>No reservations in this category.</p>
                 <p class="visually-hidden" id="reservation-filter-status" role="status" aria-live="polite"></p>
                 {% else %}
@@ -108,6 +130,7 @@
 {% if user_bookings %}
 <script>
     const reservationItems = Array.from(document.querySelectorAll('.featured-reservation-card, .reservation-record'));
+    const reservationSections = Array.from(document.querySelectorAll('[data-reservation-group]'));
     const categoryButtons = Array.from(document.querySelectorAll('[data-reservation-filter]'));
     const emptyMessage = document.getElementById('reservation-filter-empty');
     const filterStatus = document.getElementById('reservation-filter-status');
@@ -135,6 +158,9 @@
             reservationItems.forEach((item) => {
                 const category = item.dataset.reservationDate < item.dataset.today ? 'past' : 'upcoming';
                 item.hidden = filter !== 'all' && category !== filter;
+            });
+            reservationSections.forEach((section) => {
+                section.hidden = filter !== 'all' && section.dataset.reservationGroup !== filter;
             });
             emptyMessage.hidden = visibleCount > 0;
             filterStatus.textContent = `${visibleCount} ${filter === 'all' ? 'total' : filter} ${visibleCount === 1 ? 'reservation' : 'reservations'}.`;

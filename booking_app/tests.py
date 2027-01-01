@@ -226,6 +226,33 @@ class BookingWorkflowTests(TestCase):
 		self.assertContains(response, 'Active Guest')
 		self.assertContains(response, 'Cancelled Guest')
 
+	def test_past_bookings_are_sorted_in_history_and_keep_rebook_only(self):
+		older_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Older Guest',
+			booking_date=date.today() - timedelta(days=8),
+			booking_time=time(18, 30),
+		)
+		newer_booking = Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Recent Guest',
+			booking_date=date.today() - timedelta(days=2),
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+		history = list(response.context['past_bookings'])
+
+		self.assertEqual(history, [newer_booking, older_booking])
+		self.assertContains(response, 'A little dining history')
+		self.assertContains(response, 'Past booking')
+		self.assertContains(response, f'?table={self.table.pk}')
+		self.assertNotContains(response, reverse('edit-booking', args=[newer_booking.pk]))
+		self.assertNotContains(response, reverse('delete-booking', args=[newer_booking.pk]))
+
 	def test_reservation_category_navigation_is_omitted_when_there_are_no_bookings(self):
 		self.client.force_login(self.user)
 
