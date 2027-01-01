@@ -1720,7 +1720,7 @@ form button {
 .booking-form-field select,
 .booking-form-field input {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
     border: 1px solid #ded8ce;
     border-radius: 4px;
     background: #fff;
@@ -2408,7 +2408,7 @@ form button {
 .reservation-history-actions .rebook-link {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: 44px;
     color: #873e30;
     font-size: 11px;
     font-weight: 600;
@@ -2493,7 +2493,9 @@ form button {
 }
 
 .reservation-record-actions a {
-    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: #873e30;
     font-size: 11px;
     font-weight: 600;
@@ -2574,7 +2576,7 @@ form button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
+    min-height: 44px;
     color: #873e30;
     font-size: 12px;
     font-weight: 600;
@@ -2670,6 +2672,8 @@ form button {
     .reservation-categories {
         gap: 16px;
         overflow-x: auto;
+        padding: 0 2px;
+        scrollbar-width: thin;
     }
 
     .reservation-category {
@@ -2707,6 +2711,14 @@ form button {
 
     .reservation-history-actions {
         grid-column: 1 / -1;
+    }
+
+    .reservation-change-panel {
+        padding: 20px;
+    }
+
+    .reservation-change-panel a {
+        width: 100%;
     }
 
     .reservations-help-card {
@@ -2795,7 +2807,7 @@ form button {
 .featured-reservation-actions a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 44px;
     color: #873e30;
     font-size: 12px;
     font-weight: 600;

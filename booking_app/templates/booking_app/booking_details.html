@@ -35,7 +35,7 @@
                 <article class="featured-reservation-card" data-reservation-date="{{ upcoming_booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}" aria-labelledby="featured-reservation-heading">
                     <div class="featured-reservation-content">
                         <div class="featured-reservation-topline">
-                            <span class="reservation-status is-upcoming">Upcoming</span>
+                            <span class="reservation-status is-upcoming" role="status">Upcoming</span>
                             <span class="featured-reservation-reference">Spice Enjoy House</span>
                         </div>
                         <h2 id="featured-reservation-heading">{{ upcoming_booking.booking_date|date:"l, d F" }}</h2>
@@ -48,7 +48,7 @@
                             <span><small>GUEST NAME</small>{{ upcoming_booking.guest_name }}</span>
                             <span><small>TABLE PREFERENCE</small>{{ upcoming_booking.table.name }}</span>
                         </div>
-                        <div class="featured-reservation-actions" aria-label="Actions for {{ upcoming_booking.guest_name }}'s reservation">
+                        <div class="featured-reservation-actions" role="group" aria-label="Actions for {{ upcoming_booking.guest_name }}'s reservation">
                             <a href="{% url 'edit-booking' upcoming_booking.id %}" class="featured-reservation-edit">Edit reservation</a>
                             <a href="{% url 'delete-booking' upcoming_booking.id %}" class="featured-reservation-cancel">Cancel reservation</a>
                         </div>
@@ -65,9 +65,9 @@
                             <p class="reservation-record-label">{{ booking.guest_name }} <span aria-hidden="true">·</span> {{ booking.table.name }}</p>
                             <h2>{{ booking.booking_date|date:"l, d F Y" }}</h2>
                             <p class="reservation-record-meta">{{ booking.booking_time|time:"g:i A" }} <span aria-hidden="true">·</span> {{ booking.party_size }} guest{{ booking.party_size|pluralize }}</p>
-                            <span class="reservation-status is-upcoming">Upcoming</span>
+                            <span class="reservation-status is-upcoming" role="status">Upcoming</span>
                         </div>
-                        <div class="reservation-record-actions" aria-label="Actions for {{ booking.guest_name }}'s reservation">
+                        <div class="reservation-record-actions" role="group" aria-label="Actions for {{ booking.guest_name }}'s reservation">
                             <a href="{% url 'edit-booking' booking.id %}" class="edit-link">Edit reservation</a>
                             <a href="{% url 'delete-booking' booking.id %}" class="delete-link">Cancel reservation</a>
                             <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook this table</a>
@@ -88,15 +88,15 @@
                     <ul class="reservation-history-list list-unstyled">
                         {% for booking in past_bookings %}
                         <li class="reservation-record reservation-history-row" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
-                            <span class="reservation-history-cell"><span class="reservation-history-label">Guest</span>{{ booking.guest_name }}</span>
-                            <span class="reservation-history-cell"><span class="reservation-history-label">Table</span>{{ booking.table.name }}</span>
-                            <span class="reservation-history-cell"><span class="reservation-history-label">Date</span>{{ booking.booking_date|date:"d-m-Y" }}</span>
-                            <span class="reservation-history-cell"><span class="reservation-history-label">Time</span>{{ booking.booking_time|time:"g:i A" }}</span>
-                            <span class="reservation-history-cell"><span class="reservation-history-label">Party</span>{{ booking.party_size }} guest{{ booking.party_size|pluralize }}</span>
-                            <span class="reservation-history-cell reservation-history-actions">
+                            <span class="reservation-history-cell" role="group" aria-label="Guest: {{ booking.guest_name }}"><span class="reservation-history-label">Guest</span>{{ booking.guest_name }}</span>
+                            <span class="reservation-history-cell" role="group" aria-label="Table: {{ booking.table.name }}"><span class="reservation-history-label">Table</span>{{ booking.table.name }}</span>
+                            <span class="reservation-history-cell" role="group" aria-label="Date: {{ booking.booking_date|date:'d-m-Y' }}"><span class="reservation-history-label">Date</span>{{ booking.booking_date|date:"d-m-Y" }}</span>
+                            <span class="reservation-history-cell" role="group" aria-label="Time: {{ booking.booking_time|time:'g:i A' }}"><span class="reservation-history-label">Time</span>{{ booking.booking_time|time:"g:i A" }}</span>
+                            <span class="reservation-history-cell" role="group" aria-label="Party size: {{ booking.party_size }} guest{{ booking.party_size|pluralize }}"><span class="reservation-history-label">Party</span>{{ booking.party_size }} guest{{ booking.party_size|pluralize }}</span>
+                            <span class="reservation-history-cell reservation-history-actions" role="group" aria-label="Actions for {{ booking.guest_name }}'s past reservation">
                                 <span class="reservation-history-label">Actions</span>
-                                <span class="reservation-status is-past">Past booking</span>
-                                <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook</a>
+                                <span class="reservation-status is-past" role="status">Past booking</span>
+                                <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link" aria-label="Rebook {{ booking.table.name }} for {{ booking.guest_name }}">Rebook</a>
                             </span>
                         </li>
                         {% endfor %}

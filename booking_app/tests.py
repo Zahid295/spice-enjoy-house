@@ -196,6 +196,8 @@ class BookingWorkflowTests(TestCase):
 
 		self.assertEqual(response.context['upcoming_booking'], featured_booking)
 		self.assertContains(response, 'Next Guest')
+		self.assertContains(response, 'role="status"')
+		self.assertContains(response, 'aria-label="Actions for Next Guest')
 		self.assertContains(response, 'TABLE PREFERENCE')
 		self.assertContains(response, self.table.name)
 		self.assertContains(response, reverse('edit-booking', args=[featured_booking.pk]))
@@ -280,6 +282,8 @@ class BookingWorkflowTests(TestCase):
 		self.assertEqual(history, [newer_booking, older_booking])
 		self.assertContains(response, 'A little dining history')
 		self.assertContains(response, 'Past booking')
+		self.assertContains(response, 'role="group" aria-label="Guest: Recent Guest"')
+		self.assertContains(response, 'aria-label="Rebook Window View for Recent Guest"')
 		self.assertContains(response, f'?table={self.table.pk}')
 		self.assertNotContains(response, reverse('edit-booking', args=[newer_booking.pk]))
 		self.assertNotContains(response, reverse('delete-booking', args=[newer_booking.pk]))
