@@ -1,61 +1,119 @@
-<!-- This template inherits from the base.html template -->
 {% extends "base.html" %}
 
-<!-- Load the static module to use static files like CSS, JavaScript, Images -->
-{% load static %}
-
-<!-- Content block that can be overridden by child templates -->
 {% block content %}
+<section class="reservations-page" aria-labelledby="reservations-heading">
+    <div class="reservations-page-inner">
+        <header class="reservations-page-header">
+            <div>
+                <p class="reservations-eyebrow">YOUR RESERVATIONS</p>
+                <h1 id="reservations-heading">Good moments, all in one place.</h1>
+                <p>Review your bookings, make a change, or return to a favourite table.</p>
+            </div>
+            <a class="reservations-book-button" href="{% url 'booking-form' %}">
+                Book a new table <span aria-hidden="true">＋</span>
+            </a>
+        </header>
 
-<!-- Container for the content -->
-<div class="container">
+        {% if user_bookings %}
+        <nav class="reservation-categories" aria-label="Reservation categories">
+            <button type="button" class="reservation-category is-active" data-reservation-filter="all" aria-pressed="true">
+                All reservations <span data-reservation-count="all">0</span>
+            </button>
+            <button type="button" class="reservation-category" data-reservation-filter="upcoming" aria-pressed="false">
+                Upcoming <span data-reservation-count="upcoming">0</span>
+            </button>
+            <button type="button" class="reservation-category" data-reservation-filter="past" aria-pressed="false">
+                Past bookings <span data-reservation-count="past">0</span>
+            </button>
+        </nav>
+        {% endif %}
 
-    <!-- Title of the page -->
-    <h1>Your Booking Details</h1>
+        <div class="reservations-layout">
+            <section class="reservations-main" aria-label="Your bookings">
+                {% if user_bookings %}
+                <ul class="reservations-list list-unstyled">
+                    {% for booking in user_bookings %}
+                    <li class="reservation-record" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
+                        <div class="reservation-record-details">
+                            <p class="reservation-record-label">{{ booking.guest_name }} <span aria-hidden="true">·</span> {{ booking.table.name }}</p>
+                            <h2>{{ booking.booking_date|date:"l, d F Y" }}</h2>
+                            <p class="reservation-record-meta">{{ booking.booking_time|time:"g:i A" }} <span aria-hidden="true">·</span> {{ booking.party_size }} guest{{ booking.party_size|pluralize }}</p>
+                            {% if booking.booking_date < today %}
+                            <span class="reservation-status is-past">Past booking</span>
+                            {% else %}
+                            <span class="reservation-status is-upcoming">Upcoming</span>
+                            {% endif %}
+                        </div>
+                        <div class="reservation-record-actions" aria-label="Actions for {{ booking.guest_name }}'s reservation">
+                            {% if booking.booking_date >= today %}
+                            <a href="{% url 'edit-booking' booking.id %}" class="edit-link">Edit reservation</a>
+                            <a href="{% url 'delete-booking' booking.id %}" class="delete-link">Cancel reservation</a>
+                            {% else %}
+                            <span class="disabled">Past booking</span>
+                            {% endif %}
+                            <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook this table</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="reservation-filter-empty" id="reservation-filter-empty" hidden>No reservations in this category.</p>
+                <p class="visually-hidden" id="reservation-filter-status" role="status" aria-live="polite"></p>
+                {% else %}
+                <div class="reservations-empty-state">
+                    <h2>No bookings found</h2>
+                    <p>Your next good moment is just a table away.</p>
+                    <a href="{% url 'booking-form' %}" class="reservations-book-button">Book a table <span aria-hidden="true">↗</span></a>
+                </div>
+                {% endif %}
+            </section>
 
-    <!-- Check if the user is authenticated -->
-    {% if user.is_authenticated %}
+            <aside class="reservations-sidebar" aria-label="Reservation help">
+                <div class="reservations-help-card">
+                    <span class="reservations-help-icon" aria-hidden="true">♧</span>
+                    <h2>We’re looking forward to welcoming you.</h2>
+                    <p>Have an allergy, an access requirement, or a question about your booking? Our team is here to help.</p>
+                    <a href="{% url 'contact_us' %}">Contact the restaurant <span aria-hidden="true">↗</span></a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
 
-    <!-- Check if the user has any bookings -->
-    {% if user_bookings %}
+{% if user_bookings %}
+<script>
+    const reservationItems = Array.from(document.querySelectorAll('.reservation-record'));
+    const categoryButtons = Array.from(document.querySelectorAll('[data-reservation-filter]'));
+    const emptyMessage = document.getElementById('reservation-filter-empty');
+    const filterStatus = document.getElementById('reservation-filter-status');
 
-    <!-- Unordered list for the bookings -->
-    <ul class="booking_list">
+    const reservationGroups = reservationItems.reduce((groups, item) => {
+        const category = item.dataset.reservationDate < item.dataset.today ? 'past' : 'upcoming';
+        groups[category].push(item);
+        return groups;
+    }, {upcoming: [], past: []});
 
-        <!-- Loop through each booking -->
-        {% for booking in user_bookings %}
+    document.querySelector('[data-reservation-count="all"]').textContent = reservationItems.length;
+    document.querySelector('[data-reservation-count="upcoming"]').textContent = reservationGroups.upcoming.length;
+    document.querySelector('[data-reservation-count="past"]').textContent = reservationGroups.past.length;
 
-        <!-- List item for each booking. Displays the booking details and links to edit and delete the booking -->
-        <li class="booking_item">
-            {{ booking.guest_name }} — {{ booking.party_size }} guest{{ booking.party_size|pluralize }} at {{ booking.table.name }} on {{ booking.booking_date|date:"d-m-Y" }} at {{ booking.booking_time|time:"h:i A" }}
-            {% if booking.booking_date < today %}
-            <span class="status past">- Past Booking</span>
-            {% endif %}
+    categoryButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const filter = button.dataset.reservationFilter;
+            const visibleCount = filter === 'all' ? reservationItems.length : reservationGroups[filter].length;
 
-            {% if booking.booking_date >= today %}
-            <a href="{% url 'edit-booking' booking.id %}" class="edit-link">Edit</a>
-            <a href="{% url 'delete-booking' booking.id %}" class="delete-link">Delete</a>
-            {% else %}
-            <span class="disabled">Edit</span>
-            <span class="disabled">Delete</span>
-            {% endif %}
-
-            <a href="{% url 'booking-form' %}?table={{booking.table.id}}" class="rebook-link">Rebook this table</a>
-        </li>
-        {% endfor %}
-    </ul>
-
-    <!-- If the user has no bookings, display a message -->
-    {% else %}
-    <p>No bookings found.</p>
-    {% endif %}
-
-    <!-- If the user is not authenticated, display a message -->
-    {% else %}
-    <p>Please log in to view your bookings.</p>
-    {% endif %}
-
-</div>
-
-<!-- End of content block -->
+            categoryButtons.forEach((categoryButton) => {
+                const isActive = categoryButton === button;
+                categoryButton.classList.toggle('is-active', isActive);
+                categoryButton.setAttribute('aria-pressed', String(isActive));
+            });
+            reservationItems.forEach((item) => {
+                const category = item.dataset.reservationDate < item.dataset.today ? 'past' : 'upcoming';
+                item.hidden = filter !== 'all' && category !== filter;
+            });
+            emptyMessage.hidden = visibleCount > 0;
+            filterStatus.textContent = `${visibleCount} ${filter === 'all' ? 'total' : filter} ${visibleCount === 1 ? 'reservation' : 'reservations'}.`;
+        });
+    });
+</script>
+{% endif %}
 {% endblock content %}

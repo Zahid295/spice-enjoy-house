@@ -155,3 +155,30 @@ class BookingWorkflowTests(TestCase):
 
 		self.assertRedirects(cancel_response, reverse('booking-details'), fetch_redirect_response=False)
 		self.assertFalse(Booking.objects.filter(pk=booking.pk).exists())
+
+	def test_reservation_details_renders_layout_and_category_navigation(self):
+		Booking.objects.create(
+			table=self.table,
+			user=self.user,
+			guest_name='Layout Guest',
+			booking_date=self.booking_date,
+			booking_time=time(19, 0),
+		)
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertContains(response, 'Good moments, all in one place.')
+		self.assertContains(response, reverse('booking-form'))
+		self.assertContains(response, 'aria-label="Reservation categories"')
+		self.assertContains(response, 'data-reservation-filter="upcoming"')
+		self.assertContains(response, 'aria-label="Reservation help"')
+		self.assertContains(response, reverse('contact_us'))
+
+	def test_reservation_category_navigation_is_omitted_when_there_are_no_bookings(self):
+		self.client.force_login(self.user)
+
+		response = self.client.get(reverse('booking-details'))
+
+		self.assertContains(response, 'No bookings found')
+		self.assertNotContains(response, 'aria-label="Reservation categories"')
