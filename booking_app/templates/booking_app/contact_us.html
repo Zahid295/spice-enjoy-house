@@ -1,38 +1,113 @@
-<!-- This template inherits from the base.html template -->
 {% extends "base.html" %}
-
-<!-- Load the static module to use static files like CSS, JavaScript, Images -->
 {% load static %}
 
-<!-- Content block that can be overridden by child templates -->
 {% block content %}
+<section class="contact-page" aria-labelledby="contact-heading">
+    <div class="contact-page-inner">
+        <section class="contact-intro" aria-labelledby="contact-heading">
+            <div class="contact-intro-copy">
+                <p class="contact-eyebrow">WE’RE HERE TO HELP</p>
+                <h1 id="contact-heading">Let’s make your next visit feel just right.</h1>
+                <p>Questions about a reservation, the menu, or visiting us? Send our team a note and we’ll be happy to help.</p>
+            </div>
+            <figure class="contact-intro-image">
+                <img src="{% static 'images/dining-room.jpg' %}" alt="A warm, welcoming dining room at Spice Enjoy House">
+                <figcaption>A good meal starts with feeling at home.</figcaption>
+            </figure>
+        </section>
 
-<!-- Hero Image -->
-<div class="hero-image">
-    <!-- Static image file -->
-    <img src="{% static 'images/hero_image.jpg' %}" alt="Hero Image">
-</div>
+        <section class="contact-main-grid" aria-label="Contact the restaurant">
+            <div class="contact-form-card">
+                <p class="contact-eyebrow">SEND US A NOTE</p>
+                <h2>How can we help?</h2>
+                <p class="contact-form-intro">Tell us a little about what you need and we’ll help you find the right answer.</p>
+                <p class="contact-mail-note">Submitting opens your email app with your message ready to send.</p>
+                <form class="contact-enquiry-form" id="contact-enquiry-form">
+                    <div class="contact-form-row">
+                        <div class="contact-field">
+                            <label for="contact-name">Your name</label>
+                            <input id="contact-name" name="name" type="text" autocomplete="name" required>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contact-email">Email address</label>
+                            <input id="contact-email" name="email" type="email" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="contact-field">
+                        <label for="contact-topic">What’s this about?</label>
+                        <select id="contact-topic" name="topic" required>
+                            <option value="" selected disabled>Choose a topic</option>
+                            <option>Reservation</option>
+                            <option>Menu or dietary question</option>
+                            <option>Accessibility</option>
+                            <option>Something else</option>
+                        </select>
+                    </div>
+                    <div class="contact-field">
+                        <label for="contact-message">Your message</label>
+                        <textarea id="contact-message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button class="contact-submit-button" type="submit">Prepare your message <span aria-hidden="true">↗</span></button>
+                </form>
+            </div>
 
-<!-- Contact us section -->
-<div class="contact-us-content">
+            <aside class="contact-information" aria-labelledby="contact-information-heading">
+                <p class="contact-eyebrow">COME ON OVER</p>
+                <h2 id="contact-information-heading">Spice Enjoy House</h2>
+                <address>
+                    <span>123 Main Street</span>
+                    <span>Anytown, Anystate, 12345</span>
+                </address>
+                <div class="contact-information-item">
+                    <span class="contact-information-label">EMAIL</span>
+                    <a href="mailto:info@SpiceEnjoyHouse.com">info@SpiceEnjoyHouse.com</a>
+                </div>
+                <div class="contact-information-item">
+                    <span class="contact-information-label">RESERVATIONS</span>
+                    <a href="{% url 'booking-form' %}">Book a table <span aria-hidden="true">↗</span></a>
+                </div>
+                <p class="contact-information-note">For opening hours and access information, please get in touch with our team.</p>
+            </aside>
+        </section>
 
-    <!-- Section title -->
-    <h1>Contact Us</h1>
+        <section class="contact-help-section" aria-labelledby="contact-help-heading">
+            <div class="contact-help-heading">
+                <p class="contact-eyebrow">A LITTLE HELP BEFORE YOU WRITE</p>
+                <h2 id="contact-help-heading">A few quick answers</h2>
+            </div>
+            <div class="contact-help-grid">
+                <article class="contact-help-item">
+                    <h3>Need a table?</h3>
+                    <p>You can choose your date, time, and table preference on our booking page.</p>
+                    <a href="{% url 'booking-form' %}">Book a table <span aria-hidden="true">↗</span></a>
+                </article>
+                <article class="contact-help-item">
+                    <h3>Changing a reservation?</h3>
+                    <p>Visit your reservation details to review an upcoming booking and make a change.</p>
+                    <a href="{% url 'booking-details' %}">View your reservations <span aria-hidden="true">↗</span></a>
+                </article>
+                <article class="contact-help-item">
+                    <h3>Dietary or access question?</h3>
+                    <p>Include a few details in your note so our team can point you in the right direction.</p>
+                    <a href="mailto:info@SpiceEnjoyHouse.com">Email the restaurant <span aria-hidden="true">↗</span></a>
+                </article>
+            </div>
+        </section>
+    </div>
+</section>
 
-    <!-- Description about contacting the restaurant -->
-    <p>We'd love to hear from you! Whether you have a question about reservations, our menu, or anything else, our team
-        is ready to answer all your questions.</p>
-
-    <!-- Restaurant name -->
-    <h2>Spice Enjoy House</h2>
-
-    <!-- Restaurant address -->
-    <p>123 Main Street, Anytown, Anystate, 12345</p>
-
-    <!-- Restaurant email -->
-    <p>Email: info@SpiceEnjoyHouse.com</p>
-
-</div>
-
-<!-- End of content block -->
+<script>
+    document.getElementById('contact-enquiry-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const subject = `Restaurant enquiry: ${formData.get('topic')}`;
+        const body = [
+            `Name: ${formData.get('name')}`,
+            `Email: ${formData.get('email')}`,
+            '',
+            formData.get('message'),
+        ].join('\n');
+        window.location.href = `mailto:info@SpiceEnjoyHouse.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+</script>
 {% endblock content %}

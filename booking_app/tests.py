@@ -65,6 +65,26 @@ class BookingAvailabilityTests(TestCase):
 		self.assertIn('booking_time', form.errors)
 
 
+class ContactPageTests(TestCase):
+	def test_contact_page_renders_enquiry_form_information_and_help_sections(self):
+		response = self.client.get(reverse('contact_us'))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'Let’s make your next visit feel just right.')
+		self.assertContains(response, 'images/dining-room.jpg')
+		self.assertContains(response, 'id="contact-enquiry-form"')
+		self.assertContains(response, 'for="contact-name"')
+		self.assertContains(response, 'for="contact-email"')
+		self.assertContains(response, 'for="contact-topic"')
+		self.assertContains(response, 'for="contact-message"')
+		self.assertContains(response, 'Spice Enjoy House')
+		self.assertContains(response, 'A LITTLE HELP BEFORE YOU WRITE')
+		self.assertContains(response, reverse('booking-form'))
+		self.assertContains(response, reverse('booking-details'))
+		self.assertContains(response, 'mailto:info@SpiceEnjoyHouse.com')
+		self.assertContains(response, 'Submitting opens your email app')
+
+
 class BookingWorkflowTests(TestCase):
 	def setUp(self):
 		self.user = User.objects.create_user(username='booking-guest', password='password')
