@@ -172,6 +172,7 @@ class BookingWorkflowTests(TestCase):
 		self.assertContains(response, reverse('booking-form'))
 		self.assertContains(response, 'aria-label="Reservation categories"')
 		self.assertContains(response, 'data-reservation-filter="upcoming"')
+		self.assertContains(response, 'class="reservations-sidebar-caption">Something to look forward to.</p>')
 		self.assertContains(response, 'aria-label="Reservation help"')
 		self.assertContains(response, reverse('contact_us'))
 
@@ -196,13 +197,18 @@ class BookingWorkflowTests(TestCase):
 
 		self.assertEqual(response.context['upcoming_booking'], featured_booking)
 		self.assertContains(response, 'Next Guest')
+		self.assertContains(response, 'Confirmed')
 		self.assertContains(response, 'role="status"')
 		self.assertContains(response, 'aria-label="Actions for Next Guest')
 		self.assertContains(response, 'TABLE PREFERENCE')
 		self.assertContains(response, self.table.name)
+		self.assertContains(response, 'Your next visit')
+		self.assertContains(response, 'images/dining-room.jpg')
 		self.assertContains(response, reverse('edit-booking', args=[featured_booking.pk]))
 		self.assertContains(response, reverse('delete-booking', args=[featured_booking.pk]))
 		self.assertContains(response, reverse('edit-booking', args=[later_booking.pk]))
+		self.assertContains(response, reverse('delete-booking', args=[later_booking.pk]))
+		self.assertNotContains(response, 'Rebook this table')
 
 	def test_upcoming_reservation_shows_cancellation_guidance_and_contact_link(self):
 		Booking.objects.create(
@@ -259,7 +265,7 @@ class BookingWorkflowTests(TestCase):
 		self.assertContains(response, 'Active Guest')
 		self.assertContains(response, 'Cancelled Guest')
 
-	def test_past_bookings_are_sorted_in_history_and_keep_rebook_only(self):
+	def test_past_bookings_are_sorted_oldest_first_and_keep_rebook_only(self):
 		older_booking = Booking.objects.create(
 			table=self.table,
 			user=self.user,
@@ -279,10 +285,12 @@ class BookingWorkflowTests(TestCase):
 		response = self.client.get(reverse('booking-details'))
 		history = list(response.context['past_bookings'])
 
-		self.assertEqual(history, [newer_booking, older_booking])
+		self.assertEqual(history, [older_booking, newer_booking])
 		self.assertContains(response, 'A little dining history')
+		self.assertContains(response, '<table class="reservation-history-table">', html=False)
+		self.assertContains(response, '<th scope="col">Status</th>', html=False)
+		self.assertContains(response, '<option value="oldest">Oldest first</option>', html=False)
 		self.assertContains(response, 'Past booking')
-		self.assertContains(response, 'role="group" aria-label="Guest: Recent Guest"')
 		self.assertContains(response, 'aria-label="Rebook Window View for Recent Guest"')
 		self.assertContains(response, f'?table={self.table.pk}')
 		self.assertNotContains(response, reverse('edit-booking', args=[newer_booking.pk]))

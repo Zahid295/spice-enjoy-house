@@ -1,5 +1,5 @@
-from django.shortcuts import render, redirect
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from .forms import BookingForm, booking_time_choices
 from .models import Table, Booking
@@ -92,7 +92,7 @@ def booking_details(request):
     ).order_by('booking_date', 'booking_time')
     past_bookings = user_bookings.filter(
         booking_date__lt=today,
-    ).order_by('-booking_date', '-booking_time')
+    ).order_by('booking_date', 'booking_time')
     upcoming_booking = user_bookings.filter(
         booking_date__gte=today,
         is_cancelled=False,
@@ -105,7 +105,6 @@ def booking_details(request):
         'today': today,
         'upcoming_booking': upcoming_booking,
     })
-
 @login_required
 def edit_booking(request, booking_id):
     booking = Booking.objects.get(id=booking_id)

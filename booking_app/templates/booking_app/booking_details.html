@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 <section class="reservations-page" aria-labelledby="reservations-heading">
@@ -28,30 +29,35 @@
         </nav>
         {% endif %}
 
-        <div class="reservations-layout">
+        <div class="reservations-layout{% if upcoming_booking %} has-upcoming-reservation{% endif %}">
             <section class="reservations-main" aria-label="Your bookings">
                 {% if user_bookings %}
                 {% if upcoming_booking %}
+                <div class="reservations-section-heading featured-reservation-heading">
+                    <h2>Your next visit</h2>
+                </div>
                 <article class="featured-reservation-card" data-reservation-date="{{ upcoming_booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}" aria-labelledby="featured-reservation-heading">
-                    <div class="featured-reservation-content">
-                        <div class="featured-reservation-topline">
-                            <span class="reservation-status is-upcoming" role="status">Upcoming</span>
-                            <span class="featured-reservation-reference">Spice Enjoy House</span>
+                    <div class="featured-reservation-main">
+                        <img class="featured-reservation-image" src="{% static 'images/dining-room.jpg' %}" alt="Dining room at Spice Enjoy House">
+                        <div class="featured-reservation-content">
+                            <div class="featured-reservation-topline">
+                                <span class="reservation-status is-upcoming" role="status">Confirmed</span>
+                            </div>
+                            <h2 id="featured-reservation-heading">{{ upcoming_booking.booking_date|date:"l, d F" }}</h2>
+                            <p class="featured-reservation-year">{{ upcoming_booking.booking_date|date:"Y" }}</p>
+                            <div class="featured-reservation-details">
+                                <span>{{ upcoming_booking.booking_time|time:"g:i A" }}</span>
+                                <span>{{ upcoming_booking.party_size }} guest{{ upcoming_booking.party_size|pluralize }}</span>
+                            </div>
+                            <div class="featured-reservation-meta">
+                                <span><small>GUEST NAME</small>{{ upcoming_booking.guest_name }}</span>
+                                <span><small>TABLE PREFERENCE</small>{{ upcoming_booking.table.name }}</span>
+                            </div>
                         </div>
-                        <h2 id="featured-reservation-heading">{{ upcoming_booking.booking_date|date:"l, d F" }}</h2>
-                        <p class="featured-reservation-year">{{ upcoming_booking.booking_date|date:"Y" }}</p>
-                        <div class="featured-reservation-details">
-                            <span>{{ upcoming_booking.booking_time|time:"g:i A" }}</span>
-                            <span>{{ upcoming_booking.party_size }} guest{{ upcoming_booking.party_size|pluralize }}</span>
-                        </div>
-                        <div class="featured-reservation-meta">
-                            <span><small>GUEST NAME</small>{{ upcoming_booking.guest_name }}</span>
-                            <span><small>TABLE PREFERENCE</small>{{ upcoming_booking.table.name }}</span>
-                        </div>
-                        <div class="featured-reservation-actions" role="group" aria-label="Actions for {{ upcoming_booking.guest_name }}'s reservation">
-                            <a href="{% url 'edit-booking' upcoming_booking.id %}" class="featured-reservation-edit">Edit reservation</a>
-                            <a href="{% url 'delete-booking' upcoming_booking.id %}" class="featured-reservation-cancel">Cancel reservation</a>
-                        </div>
+                    </div>
+                    <div class="featured-reservation-actions" role="group" aria-label="Actions for {{ upcoming_booking.guest_name }}'s reservation">
+                        <a href="{% url 'edit-booking' upcoming_booking.id %}" class="featured-reservation-edit">Edit reservation <span aria-hidden="true">↗</span></a>
+                        <a href="{% url 'delete-booking' upcoming_booking.id %}" class="featured-reservation-cancel">Cancel reservation</a>
                     </div>
                 </article>
                 {% endif %}
@@ -70,7 +76,6 @@
                         <div class="reservation-record-actions" role="group" aria-label="Actions for {{ booking.guest_name }}'s reservation">
                             <a href="{% url 'edit-booking' booking.id %}" class="edit-link">Edit reservation</a>
                             <a href="{% url 'delete-booking' booking.id %}" class="delete-link">Cancel reservation</a>
-                            <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link">Rebook this table</a>
                         </div>
                     </li>
                     {% endif %}
@@ -79,31 +84,6 @@
                 </section>
                 {% endif %}
 
-                {% if past_bookings %}
-                <section class="reservation-group reservation-history-section" data-reservation-group="past" aria-labelledby="reservation-history-heading">
-                    <div class="reservations-section-heading">
-                        <h2 id="reservation-history-heading">A little dining history</h2>
-                        <p>Your previous bookings, ready when you fancy another visit.</p>
-                    </div>
-                    <ul class="reservation-history-list list-unstyled">
-                        {% for booking in past_bookings %}
-                        <li class="reservation-record reservation-history-row" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}">
-                            <span class="reservation-history-cell" role="group" aria-label="Guest: {{ booking.guest_name }}"><span class="reservation-history-label">Guest</span>{{ booking.guest_name }}</span>
-                            <span class="reservation-history-cell" role="group" aria-label="Table: {{ booking.table.name }}"><span class="reservation-history-label">Table</span>{{ booking.table.name }}</span>
-                            <span class="reservation-history-cell" role="group" aria-label="Date: {{ booking.booking_date|date:'d-m-Y' }}"><span class="reservation-history-label">Date</span>{{ booking.booking_date|date:"d-m-Y" }}</span>
-                            <span class="reservation-history-cell" role="group" aria-label="Time: {{ booking.booking_time|time:'g:i A' }}"><span class="reservation-history-label">Time</span>{{ booking.booking_time|time:"g:i A" }}</span>
-                            <span class="reservation-history-cell" role="group" aria-label="Party size: {{ booking.party_size }} guest{{ booking.party_size|pluralize }}"><span class="reservation-history-label">Party</span>{{ booking.party_size }} guest{{ booking.party_size|pluralize }}</span>
-                            <span class="reservation-history-cell reservation-history-actions" role="group" aria-label="Actions for {{ booking.guest_name }}'s past reservation">
-                                <span class="reservation-history-label">Actions</span>
-                                <span class="reservation-status is-past" role="status">Past booking</span>
-                                <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link" aria-label="Rebook {{ booking.table.name }} for {{ booking.guest_name }}">Rebook</a>
-                            </span>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    <p class="reservation-history-note">Past bookings can’t be edited or cancelled. Rebook to choose a new date.</p>
-                </section>
-                {% endif %}
                 <p class="reservation-filter-empty" id="reservation-filter-empty" hidden>No reservations in this category.</p>
                 <p class="visually-hidden" id="reservation-filter-status" role="status" aria-live="polite"></p>
                 {% else %}
@@ -116,6 +96,9 @@
             </section>
 
             <aside class="reservations-sidebar" aria-label="Reservation help">
+                {% if upcoming_booking %}
+                <p class="reservations-sidebar-caption">Something to look forward to.</p>
+                {% endif %}
                 <div class="reservations-help-card">
                     <span class="reservations-help-icon" aria-hidden="true">♧</span>
                     <h2>We’re looking forward to welcoming you.</h2>
@@ -124,6 +107,53 @@
                 </div>
             </aside>
         </div>
+
+        {% if past_bookings %}
+        <section class="reservation-group reservation-history-section" data-reservation-group="past" aria-labelledby="reservation-history-heading">
+            <div class="reservations-section-heading reservation-history-heading">
+                <div>
+                    <h2 id="reservation-history-heading">A little dining history</h2>
+                    <p>Your previous bookings, ready when you fancy another visit.</p>
+                </div>
+                <label class="reservation-history-sort">
+                    <span class="visually-hidden">Sort past bookings</span>
+                    <select id="reservation-history-sort">
+                        <option value="oldest">Oldest first</option>
+                        <option value="newest">Newest first</option>
+                    </select>
+                </label>
+            </div>
+            <div class="reservation-history-table-wrap">
+                <table class="reservation-history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Guest</th>
+                            <th scope="col">Table</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Time</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservation-history-rows">
+                    {% for booking in past_bookings %}
+                    <tr class="reservation-record reservation-history-row" data-reservation-date="{{ booking.booking_date|date:'Y-m-d' }}" data-today="{{ today|date:'Y-m-d' }}" data-booking-time="{{ booking.booking_time|time:'H:i' }}">
+                        <th scope="row" data-label="Guest">{{ booking.guest_name }}</th>
+                        <td data-label="Table">{{ booking.table.name }}</td>
+                        <td data-label="Date">{{ booking.booking_date|date:"d-m-Y" }}</td>
+                        <td data-label="Time">{{ booking.booking_time|time:"g:i A" }}</td>
+                        <td data-label="Status"><span class="reservation-status is-past" role="status">Past booking</span></td>
+                        <td class="reservation-history-actions" data-label="Actions">
+                            <a href="{% url 'booking-form' %}?table={{ booking.table.id }}" class="rebook-link" aria-label="Rebook {{ booking.table.name }} for {{ booking.guest_name }}">Rebook <span aria-hidden="true">↻</span></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="reservation-history-note">Past bookings can’t be edited or cancelled. Rebook to choose a new date.</p>
+        </section>
+        {% endif %}
 
         {% if upcoming_booking %}
         <section class="reservation-change-panel" aria-labelledby="reservation-change-heading">
@@ -144,6 +174,8 @@
     const categoryButtons = Array.from(document.querySelectorAll('[data-reservation-filter]'));
     const emptyMessage = document.getElementById('reservation-filter-empty');
     const filterStatus = document.getElementById('reservation-filter-status');
+    const historySort = document.getElementById('reservation-history-sort');
+    const historyRows = document.getElementById('reservation-history-rows');
 
     const reservationGroups = reservationItems.reduce((groups, item) => {
         const category = item.dataset.reservationDate < item.dataset.today ? 'past' : 'upcoming';
@@ -175,6 +207,16 @@
             emptyMessage.hidden = visibleCount > 0;
             filterStatus.textContent = `${visibleCount} ${filter === 'all' ? 'total' : filter} ${visibleCount === 1 ? 'reservation' : 'reservations'}.`;
         });
+    });
+
+    historySort?.addEventListener('change', () => {
+        const rows = Array.from(historyRows.querySelectorAll('.reservation-history-row'));
+        const direction = historySort.value === 'oldest' ? 1 : -1;
+        rows.sort((a, b) => {
+            const dateDifference = a.dataset.reservationDate.localeCompare(b.dataset.reservationDate);
+            return direction * (dateDifference || a.dataset.bookingTime.localeCompare(b.dataset.bookingTime));
+        });
+        rows.forEach((row) => historyRows.append(row));
     });
 </script>
 {% endif %}
