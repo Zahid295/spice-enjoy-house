@@ -70,7 +70,10 @@ class ContactPageTests(TestCase):
 		response = self.client.get(reverse('contact_us'))
 
 		self.assertEqual(response.status_code, 200)
-		self.assertContains(response, 'Let’s make your next visit feel just right.')
+		self.assertContains(response, "WE'D LOVE TO HEAR FROM YOU")
+		self.assertContains(response, 'Good hospitality starts with hello.')
+		self.assertContains(response, 'A question about reservations, our menu, or something a little special?')
+		self.assertContains(response, 'mailto:info@SpiceEnjoyHouse.com')
 		self.assertContains(response, 'images/dining-room.jpg')
 		self.assertContains(response, 'id="contact-enquiry-form"')
 		self.assertContains(response, 'for="contact-name"')
